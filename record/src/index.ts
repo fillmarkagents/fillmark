@@ -5,3 +5,5 @@ export * from "./kernel";
 export * from "./load";
 export * from "./summary";
 export * from "./strategy";
+export * from "./replay/router";
+export * from "./replay/view";

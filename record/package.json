@@ -8,7 +8,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "tsx test/run.ts",
-    "test:strategy": "tsx test/strategy.ts"
+    "test:strategy": "tsx test/strategy.ts",
+    "test:replay": "tsx test/replay.ts"
   },
   "dependencies": {
     "viem": "2.57.20"
