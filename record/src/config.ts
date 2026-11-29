@@ -9,6 +9,9 @@ export const ROUTER_V2: Address = "0x15A172CAA75AB7de22E9Bb3Cd981eA8c76cBe366";
 export const ROUTER_V1: Address = "0xe542a7c8779962b8f819c4352d1436e08bc2d388";
 export const ROUTERS: Address[] = [ROUTER_V3, ROUTER_V2, ROUTER_V1];
 
+// USDG, the dollar side of every Fillmark trade.
+export const USDG: Address = "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168";
+
 export const OWNER_SAFE: Address = "0x6C3a19517e5c1cff510BC163DCA4a46C7a969261";
 export const GUARDIAN: Address = "0x534eeE806911FF49529e49A6cb94A5B3A6e9cBc3";
 export const IDENTITY: Address = "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432";

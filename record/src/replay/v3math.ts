@@ -80,7 +80,7 @@ export function getAmount1Delta(a: bigint, b: bigint, liquidity: bigint, roundUp
   return roundUp ? mulDivUp(liquidity, hi - lo, Q96) : mulDiv(liquidity, hi - lo, Q96);
 }
 
-function nextFromAmount0RoundingUp(sqrtP: bigint, liquidity: bigint, amount: bigint, add: boolean): bigint {
+export function nextFromAmount0RoundingUp(sqrtP: bigint, liquidity: bigint, amount: bigint, add: boolean): bigint {
   if (amount === 0n) return sqrtP;
   const n1 = liquidity << 96n;
   if (add) {
@@ -96,7 +96,7 @@ function nextFromAmount0RoundingUp(sqrtP: bigint, liquidity: bigint, amount: big
   return mulDivUp(n1, sqrtP, n1 - product);
 }
 
-function nextFromAmount1RoundingDown(sqrtP: bigint, liquidity: bigint, amount: bigint, add: boolean): bigint {
+export function nextFromAmount1RoundingDown(sqrtP: bigint, liquidity: bigint, amount: bigint, add: boolean): bigint {
   if (add) {
     const quotient = amount <= (1n << 160n) - 1n ? (amount << 96n) / liquidity : mulDiv(amount, Q96, liquidity);
     return sqrtP + quotient;
@@ -142,7 +142,7 @@ const lsb = (x: bigint): number => {
   return i;
 };
 
-async function nextInitializedTickWithinOneWord(src: TickSource, tick: number, spacing: number, lte: boolean): Promise<[number, boolean]> {
+export async function nextInitializedTickWithinOneWord(src: TickSource, tick: number, spacing: number, lte: boolean): Promise<[number, boolean]> {
   let compressed = Math.trunc(tick / spacing);
   if (tick < 0 && tick % spacing !== 0) compressed--;
   if (lte) {

@@ -70,3 +70,37 @@ What the replay does not cover:
 - Tokens whose balance does not grow by exactly the amount sent, which the router refuses with `PartialFill` on a buy.
 - Transactions in the same block before the one replayed, when `replayAt` is used. Use `viewBeforeTx` for a past fill.
 - Arbitrum transaction types other than plain ones and ArbOS's start-of-block transaction. A block holding one before the replayed transaction is reported as not rebuilt, not guessed.
+
+## Trades by linked wallets
+
+`src/linked.ts` looks for an agent trading against its own clients: around each of its fills, a swap, mint or burn in the fill's pool by a wallet linked to the agent. `src/links.ts` builds the wallet map from standard RPC only, so anyone with an archive node gets the same map:
+
+- The starting wallets are the agent wallet and the owner of the agent's ERC-8004 identity as they are now, and every wallet that sent one of its fills straight to a router. Router v3 takes a fill only from the agent wallet pinned at install. Routers v1 and v2 take a signed intent from anyone, so a sender there that is not the agent wallet is checked as a hub.
+- Then every wallet they sent ETH or tokens to, and every wallet those sent to: two hops. A plain wallet's transactions are found by bisecting its nonce over block history, so none it signed is missed; a block where its nonce grew without a transaction of its own (an EIP-7702 authorization someone else sent) is reported. ETH it sends into a contract call is followed one step with `eth_simulateV1`'s `traceTransfers`. A Kernel or other ERC-4337 account's transactions come from EntryPoint's `UserOperationEvent`, a Safe's from its `ExecutionSuccess` and `ExecutionFailure`; in a bundle only the account's own operations count. USDG and listed assets pulled out by a spender are read from their `Transfer` logs.
+- The agent's client accounts never count. A wallet, account or Safe that received funds and sent more than 1,000 transactions or operations is a hub (an exchange, a bridge, a bot service); at the last hop only plain wallets are counted this way. A hub is not followed, and its trades around fills are listed apart when it is one hop out. Contracts that received funds are listed and not followed.
+
+For each fill, every transaction in its pool within 60 seconds before or after it is checked. In a bundle, each operation is checked on its own. A transaction or operation counts when its sender (the account, for an operation), the swap's recipient or the position's owner is in the map, or is a Kernel account owned by a wallet in the map. The agent's own fills for its other clients (the transaction, or in a bundle the operation, holding one of its `Filled` events) are not counted. When a linked trade comes before the fill, `src/replay/pool.ts` runs the pool again in memory from just before it: once as it happened, which must give back every swap, mint, burn and the fill exactly, and once without the linked transactions. The difference in what the client received is the estimate, valued at the fill's reference price.
+
+```ts
+import { linkedTrades } from "./src/linked";
+
+const report = await linkedTrades(client, 26144n, { toBlock });
+// report.map: the linked wallets, hubs and contracts; report.fills: each fill, its linked trades and the estimate
+```
+
+Check it:
+
+```sh
+RPC=<url> npx tsx test/linked.ts tape              # every Fillmark pool run again over recent blocks, swap for swap
+RPC=<url> npx tsx test/linked.ts fork              # a staged trade ahead of a real fill on a fork (needs anvil and forge)
+RPC=<archive url> npx tsx test/linked.ts history   # agent 26144 over the whole chain
+```
+
+`fork` forks mainnet, has the agent wallet fund one wallet that funds a second, and has the second buy and add liquidity just before a real fill of the team account through router v3, then remove it and sell. The second wallet must be found two hops out, its four transactions marked, and the estimate must equal what the same fill gives with the second wallet's transactions left out. `history` also checks every seed's transfers against Alchemy's transfer index when the RPC is Alchemy's.
+
+What it does not see:
+
+- A wallet funded from outside, such as an exchange, with no transfer from a wallet in the map. Finding no linked trade does not prove there was none.
+- Links more than two hops out, through contracts other than accounts and Safes, through a swap's recipient or a call that moves no value, and through earlier owners of the identity.
+- Trades in another pool, or more than 60 seconds from the fill. A paymaster's own pool trade inside an operation counts with that operation.
+- In the estimate, swaps by others between the linked trade and the fill are run again as an exact input or output, or up to the price they stopped at, whichever gives back their event; a price limit they did not reach is not known. One the pool itself would refuse at the other price is left out whole and counted in `skipped`; limits outside the pool, such as a router's minimum out, are not modelled.

@@ -1,0 +1,8 @@
+# Test helpers for record/test/linked.ts, built on a fork only.
+[profile.default]
+src = "src"
+solc = "0.8.30"
+evm_version = "cancun"
+
+[lint]
+lint_on_build = false

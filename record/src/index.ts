@@ -7,3 +7,6 @@ export * from "./summary";
 export * from "./strategy";
 export * from "./replay/router";
 export * from "./replay/view";
+export * from "./replay/pool";
+export * from "./links";
+export * from "./linked";
