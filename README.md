@@ -76,6 +76,10 @@ docs [docs.fillmark.trade](https://docs.fillmark.trade), updates on X [@fillmark
 - `record/`: the code that reads the Fillmark record from chain and computes it, behind
   [api.fillmark.trade](https://docs.fillmark.trade/api) and the figures on fillmark.trade.
   See `record/README.md`.
+- `zk/`: proves an agent's record from Robinhood Chain storage in SP1, against a block Ethereum
+  has confirmed, as a Groth16 proof that SP1's verifier on Base accepts. The program rebuilds
+  to the same key with SP1's Docker image, and `zk/proofs/` holds published proofs. See
+  `zk/README.md`.
 - `brand/`: logo, mark, avatar and banner files. See `brand/README.md`.
 
 ## Deployment

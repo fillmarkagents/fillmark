@@ -1,0 +1,7 @@
+# Strip local paths from the guest ELF so the program key does not depend on where it is built.
+# Cargo accepts these unstable keys because sp1-build sets RUSTC_BOOTSTRAP=1.
+[unstable]
+trim-paths = true
+
+[profile.release]
+trim-paths = "all"

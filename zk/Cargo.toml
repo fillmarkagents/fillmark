@@ -1,0 +1,8 @@
+[workspace]
+members = ["core", "host"]
+exclude = ["program"]
+resolver = "2"
+
+[profile.release]
+debug = 0
+overflow-checks = true

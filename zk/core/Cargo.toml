@@ -1,0 +1,10 @@
+[package]
+name = "fillmark-zk-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Fillmark agent record from Robinhood Chain storage proofs, shared by the zkVM guest and the host."
+
+[dependencies]
+tiny-keccak = { version = "2.0.2", features = ["keccak"] }
+serde = { version = "1", default-features = false, features = ["derive", "alloc"] }

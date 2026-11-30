@@ -104,3 +104,17 @@ What it does not see:
 - Links more than two hops out, through contracts other than accounts and Safes, through a swap's recipient or a call that moves no value, and through earlier owners of the identity.
 - Trades in another pool, or more than 60 seconds from the fill. A paymaster's own pool trade inside an operation counts with that operation.
 - In the estimate, swaps by others between the linked trade and the fill are run again as an exact input or output, or up to the price they stopped at, whichever gives back their event; a price limit they did not reach is not known. One the pool itself would refuse at the other price is left out whole and counted in `skipped`; limits outside the pool, such as a router's minimum out, are not modelled.
+
+## The zkVM record
+
+The `test/zk*.ts` scripts feed and check the zkVM record in `../zk` (see `../zk/README.md`):
+
+```sh
+RPC=<archive url> L1_RPC=<ethereum url> BASE_RPC=<base url> npx tsx test/zkl1.ts   # newest block Ethereum confirmed, checked against the outbox
+RPC=<archive url> npx tsx test/zkassets.ts <block>        # the asset list equals every token FillmarkFeeds registered
+RPC=<archive url> BLOCK=<block> npx tsx test/zkcheck.ts   # the record from storage alone equals the record from logs
+RPC=<archive url> npx tsx test/zkwitness.ts <out.json> <block>   # header and storage proofs the program reads
+RPC=<archive url> L1_RPC=<ethereum url> BASE_RPC=<base url> npx tsx test/zkverify.ts <proof.json>   # the proof on Base, its block on Ethereum, the contracts and assets
+```
+
+`test/zkanchor.ts` holds the header hash and Merkle-Patricia proof checks the others use.
