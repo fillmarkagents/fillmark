@@ -11,7 +11,7 @@ remappings = [
     "forge-std/=lib/forge-std/src/",
 ]
 
-fs_permissions = [{ access = "read", path = "./assets.json" }, { access = "read", path = "./v3-pools.json" }]
+fs_permissions = [{ access = "read", path = "./assets.json" }, { access = "read", path = "./v3-pools.json" }, { access = "read", path = "./test/fixtures" }]
 # Off: its generated helpers (foundry-pp/) leave stale-artifact warnings in later forge runs.
 dynamic_test_linking = false
 
@@ -22,10 +22,16 @@ dynamic_test_linking = false
 [profile.chain]
 code_size_limit = 98304
 
+[fmt]
+# Vendored Optimism libraries stay as upstream wrote them, except import paths (src/lib/optimism/README.md).
+ignore = ["src/lib/optimism/**"]
+
 [lint]
 # Time is the point here (deadlines, feed age, sessions); a sequencer's few seconds of
 # leeway do not matter at these scales.
 exclude_lints = ["block-timestamp"]
+# Vendored upstream code, unchanged except import paths.
+ignore = ["src/lib/optimism/**"]
 
 [rpc_endpoints]
 robinhood = "${FILLMARK_RPC}"

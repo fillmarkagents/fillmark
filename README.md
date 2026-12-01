@@ -80,6 +80,13 @@ docs [docs.fillmark.trade](https://docs.fillmark.trade), updates on X [@fillmark
   has confirmed, as a Groth16 proof that SP1's verifier on Base accepts. The program rebuilds
   to the same key with SP1's Docker image, and `zk/proofs/` holds published proofs. See
   `zk/README.md`.
+- `src/FillmarkRecordVerifier.sol`: keeps agents' zkVM records on Base, where other contracts
+  can read them. It takes a record only when SP1's verifier accepts the proof, the rollup on
+  Ethereum holds the record's Robinhood Chain block as confirmed (read with a storage proof
+  against an Ethereum header Base holds), and the record was read from router v3, the
+  ERC-8004 registries and the Kernel ECDSA validator with the pinned code and asset list. No
+  owner, no upgrade, no funds. `src/lib/optimism/` is Optimism's RLP and Merkle-Patricia trie
+  code (MIT), unchanged except for import paths. See `zk/README.md`.
 - `brand/`: logo, mark, avatar and banner files. See `brand/README.md`.
 
 ## Deployment
@@ -120,6 +127,20 @@ only the client's slippage limit binds the fill. On 26 Nov 2026 no account had e
 installed. The client app installs v3 only, the CLI refuses to install v1 or v2, and the SDK works
 with v3 only.
 
+### Base (8453)
+
+| Contract | Address |
+| --- | --- |
+| FillmarkRecordVerifier | `0x8142A4E2E5f4c12BbeC2D4355FF11f10c4AA9457` |
+
+Deployed on 1 Dec 2026 at Base block 64,583,015, source verified on Sourcify (exact match).
+It is pinned to the program key in `zk/README.md`, router v3, the registries' current
+implementations, the validator and the 30 tokens FillmarkFeeds held at deploy. The first
+record it keeps is agent 26144's at Robinhood Chain block 122,083,277.
+`deployments/8453-record-verifier.json` lists the pinned values, the source's sha256 and the
+deploy, checkpoint and submit transactions. A new program, a registry upgrade or a new token
+in FillmarkFeeds needs a new verifier.
+
 ## Tests
 
 Clone with the submodules. Tests fork mainnet, no mocks:
@@ -134,3 +155,11 @@ cd agent && npm ci && FILLMARK_UPSTREAM_RPC=<rpc url> ./e2e/run.sh
 
 The fork tests and the e2e need US stocks in session (24/5) and fresh feeds.
 `test/Pay.t.sol` was run with `FILLMARK_FORK_BLOCK=122878720`, which needs an archive RPC.
+
+The record verifier's tests run on Base forks with the published proof and real proofs from
+Ethereum and Robinhood Chain, built by `record/test/zkbase.ts` into `test/fixtures/`. They need
+a Base archive RPC and are skipped without one:
+
+```sh
+BASE_RPC=<base archive rpc url> forge test --match-contract RecordVerifierTest
+```

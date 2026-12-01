@@ -115,6 +115,10 @@ RPC=<archive url> npx tsx test/zkassets.ts <block>        # the asset list equal
 RPC=<archive url> BLOCK=<block> npx tsx test/zkcheck.ts   # the record from storage alone equals the record from logs
 RPC=<archive url> npx tsx test/zkwitness.ts <out.json> <block>   # header and storage proofs the program reads
 RPC=<archive url> L1_RPC=<ethereum url> BASE_RPC=<base url> npx tsx test/zkverify.ts <proof.json>   # the proof on Base, its block on Ethereum, the contracts and assets
+L1_RPC=<ethereum url> BASE_RPC=<base url> KEY_FILE=<key file> npx tsx test/zksubmit.ts <proof.json>   # keep the record in FillmarkRecordVerifier on Base
 ```
+
+`test/zkbase.ts` builds the fixture of the verifier's Base fork tests and `test/zkdeploy.ts`
+deployed it (see `../zk/README.md`).
 
 `test/zkanchor.ts` holds the header hash and Merkle-Patricia proof checks the others use.

@@ -1,0 +1,36 @@
+{
+  "chainId": 8453,
+  "verifier": "0x8142a4e2e5f4c12bbec2d4355ff11f10c4aa9457",
+  "deployer": "0xB61292A6D394b47e99Bbe443eFBd852d7F2A1D23",
+  "block": 64583015,
+  "source": {
+    "path": "src/FillmarkRecordVerifier.sol",
+    "sha256": "43d691a3e0459b0a8ed8906714691a7280e5758cc68afa75844264362b9c5a18"
+  },
+  "programVKey": "0x0067d4d97ef0fdbbb0d9c37a2b6ae7b46de18d717892c2db539cce8046476b48",
+  "sp1Verifier": "0xb69f2584CBcFf99a58C4e7002E8b89Af54a6f4e2",
+  "rollup": "0x23A19d23e89166adedbDcB432518AB01e4272D94",
+  "feeds": "0xa54584AA004DD9E60522437A96F700d6d283EAA0",
+  "pinned": {
+    "router": "0x6F01e2bE7d1D31E88dF177bEC23392D1905FC8Aa",
+    "routerCodeHash": "0x5ecb6f0345b3fc54cf491cb68e5f91d6aff328ea346752f8857da4c73dbecdaa",
+    "registry": "0x8004BAa17C55a88189AE136b182e5fdA19dE9b63",
+    "registryImpl": "0x16e0FA7f7C56B9a767E34B192B51f921BE31dA34",
+    "identity": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+    "identityImpl": "0x7274e874CA62410a93Bd8bf61c69d8045E399c02",
+    "validator": "0x845ADb2C711129d4f3966735eD98a9F09fC4cE57",
+    "validatorCodeHash": "0x2f8b585e669feb673b21af5666d38b5a9ef3c361cf29a48299240fa97c890708",
+    "assetsDigest": "0x5f57d584fa914bca014aa1fa35e0e0ba0945adafa4dbeae240a7358580a195a6"
+  },
+  "firstRecord": {
+    "agentId": 26144,
+    "blockNumber": 122083277,
+    "blockHash": "0x7fdb20069bd30920fc42e6d6bd48f74c85fae7f02e8f65da213a78253bc94358",
+    "assertion": "0xa5bd025beaa690d896160e4cd5a60ecee4296fc0a486b8d6d32ec4fe1d4dd67d"
+  },
+  "txs": [
+    "0x36038cb0a7afc1e3986ca0a867e413a203faf8269be4d0b296466bbb4ff1cc87",
+    "0x0fe0740d9d8d59b68214980493fd82f62e8f08290cc20b313987e4ddde10c0bf",
+    "0x5a8930d2ed517681bf34a0946a84d40ee62be71545e487dc7269a06989378444"
+  ]
+}

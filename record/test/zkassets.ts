@@ -5,7 +5,7 @@
 import { concat, createPublicClient, http, keccak256, parseAbi, stringToHex, toHex, type Address, type Hex } from "viem";
 import { ASSETS } from "../src/config";
 
-const FEEDS: Address = "0xa54584AA004DD9E60522437A96F700d6d283EAA0";
+export const FEEDS: Address = "0xa54584AA004DD9E60522437A96F700d6d283EAA0";
 const FEEDS_DEPLOY_BLOCK = 117181485n; // its first tokens were added at 117181497
 const rpc = process.env.RPC ?? "https://rpc.mainnet.chain.robinhood.com";
 const client = createPublicClient({ transport: http(rpc, { retryCount: 10, retryDelay: 400, timeout: 60_000 }) });
