@@ -105,6 +105,30 @@ What it does not see:
 - Trades in another pool, or more than 60 seconds from the fill. A paymaster's own pool trade inside an operation counts with that operation.
 - In the estimate, swaps by others between the linked trade and the fill are run again as an exact input or output, or up to the price they stopped at, whichever gives back their event; a price limit they did not reach is not known. One the pool itself would refuse at the other price is left out whole and counted in `skipped`; limits outside the pool, such as a router's minimum out, are not modelled.
 
+## A fill's cost by cause
+
+`src/costsplit.ts` splits each fill's gap to the market price (the router's shortfall, bps, positive = worse for the client) into three parts:
+
+- the agent's order: the fill price without the pool fee against the pool's price right before the swap. It includes the pool rounding the amounts to whole token units, which on small fills of tokens with few decimals can be most of it;
+- the pool fee: the fill price against the same price without the fee. The pool takes its fee tier from the input, the USDG on a buy (a 0.30% pool shows 30.09 bps) or the tokens on a sale;
+- the market gap: what is left, about the pool's price against the market price before the trade (the router's `prices.premium`). The timing of the market price's updates sits here, and so does any earlier move of the pool, the agent's own earlier fills included.
+
+Every router reads the pool's `slot0` right before its swap and logs it in `Filled` as `fill.sqrtPriceX96`, with the fill's exact amounts, so the split needs only the `Filled` log, the pool's fee tier and the pool's `Swap` logs in the fill's block: they give the fill's own swap, the price it left, and the swaps that came before it. The router's own `prices.impact` is about the first two parts together (it also holds their product, below 0.01 bps on the fills so far).
+
+```ts
+import { agentCostSplits } from "./src/costsplit";
+
+const report = await agentCostSplits(client, 26144n, { toBlock });
+// report.fills: each fill with impactBps, poolFeeBps, marketGapBps; report.impact: median and largest impactBps
+```
+
+```sh
+RPC=<url> npx tsx test/costsplit.ts history         # every fill: amounts, logged prices, fee tier, parts add up
+RPC=<archive url> npx tsx test/costsplit.ts state   # also slot0 at the block before each fill against the logged price
+```
+
+A swap earlier in the fill's block, its own transaction included, counts in the market gap, also when it is the same agent's fill for another client: `sameBlockSwaps` and `sameBlockAgentFills` count them. `atOwnLastFillPrice` is true when the pool's price right before a fill equals the price the agent's last earlier fill in that pool left, so nothing moved the pool between the two.
+
 ## The zkVM record
 
 The `test/zk*.ts` scripts feed and check the zkVM record in `../zk` (see `../zk/README.md`):
